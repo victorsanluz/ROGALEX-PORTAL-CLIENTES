@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal del Cliente rogalex</title>
+<meta name="claude:search" content="Prototipo navegable de un portal privado para clientes de un despacho de abogados, con estructura de portal institucional: barra con fecha y hora oficial, menú, accesos rápidos, catálogo de expedientes, comunicaciones, verificación de documentos y pie con enlaces legales. Se entra con DNI, contraseña y código de verificación y hay una vista interna del despacho con justificantes de lectura. Estilo blanco y negro con acento naranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: institucional, ordenada y sobria, como un portal oficial pero del despacho
+   IDEA: la carpeta del cliente con registro de fecha y hora oficial de Canarias
+   PICTURE: la propia interfaz: accesos rápidos y catálogo de expedientes con su estado
+   COLOUR and TYPE: blanco, negro y el naranja de la x de rogalex; Manrope
+   LAYOUT: barra superior, cabecera con logo y acceso, menú, portada con buscador y tarjetas, secciones, pie en cuatro columnas */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--soft:light-dark(#f5f5f3,#171717);--ink:light-dark(#111,#f2f2f0);--mute:light-dark(#585858,#a8a8a8);--line:light-dark(#e3e3df,#2c2c2c);--x:light-dark(#c2410c,#f97316);--xs:light-dark(#fff1e8,#2a1a10);--ok:light-dark(#166534,#4ade80);--oks:light-dark(#ecfdf3,#10261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--ink);color:var(--bg);padding:8px 12px;z-index:9}
+.top{background:var(--ink);color:var(--bg);font-size:13px}
+.top .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:7px}
+.top time{font-variant-numeric:tabular-nums;font-weight:700}
+.head .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:14px;text-decoration:none}
+.logo{font-weight:800;font-size:30px;letter-spacing:-1px}.logo b{color:var(--x)}
+.brand span:last-child{font-size:15px;color:var(--mute);border-left:1px solid var(--line);padding-left:14px}
+nav.menu{border-block:1px solid var(--line)}
+nav.menu .in{display:flex;gap:4px;overflow-x:auto}
+nav.menu button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:600;padding:12px 12px 9px;white-space:nowrap;min-height:48px}
+nav.menu button[aria-current=page]{border-bottom-color:var(--x)}
+.band{padding:clamp(28px,4vw,56px) 0}
+.soft{background:var(--soft)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:0}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 22px}
+.search{display:flex;gap:8px;max-width:640px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--x);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.lk{background:none;border:0;color:var(--x);padding:0;min-height:32px;text-decoration:underline;font-weight:700}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:30px}
+.qc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;font-weight:400;white-space:normal;min-height:120px}
+.qc:hover{border-color:var(--ink)}
+.qc svg{color:var(--x)}
+.qc small{color:var(--mute);font-size:14px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.count{font-size:14px;color:var(--mute)}
+.list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.code{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.item p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--xs);color:var(--x);white-space:nowrap}
+.badge.ok{background:var(--oks);color:var(--ok)}
+.end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+@media(max-width:640px){.item{grid-template-columns:minmax(0,1fr)}.end{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.brand span:last-child{display:none}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px)}
+.type{font-size:12px;font-weight:800;color:var(--x)}
+.date{font-size:14px;color:var(--mute);white-space:nowrap}
+.panel{border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);background:var(--bg);max-width:460px}
+.err{font-size:14px;color:#c0392b;margin:0;min-height:20px}
+.help{font-size:14px;color:var(--mute);margin:0}
+ol.steps{list-style:none;margin:16px 0 24px;padding:0;display:flex;flex-direction:column;gap:14px}
+ol.steps li{display:flex;gap:14px}
+.num{font-weight:800;color:var(--x);font-variant-numeric:tabular-nums;font-size:20px;line-height:1.2}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:10px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0;overflow-x:auto}
+.tabs button{background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px 7px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--x)}
+ol.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line);max-width:720px}
+ol.tl li{position:relative;padding:0 0 20px 10px}
+ol.tl li::before{content:"";position:absolute;left:-27px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+ol.tl li.now::before{border-color:var(--x);background:var(--x)}
+.msgs{display:flex;flex-direction:column;gap:10px;max-width:720px}
+.msg{border-radius:12px;padding:12px 14px;max-width:88%}
+.msg.in{background:var(--soft);align-self:flex-start}
+.msg.out{background:var(--ink);color:var(--bg);align-self:flex-end}
+.msg small{display:block;font-size:13px;opacity:.75}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+footer{background:var(--ink);color:var(--bg);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:28px;padding-block:40px}
+footer h4{margin:0 0 10px;font-size:15px}
+footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+footer button{background:none;border:0;color:inherit;padding:0;min-height:32px;font-weight:500;text-decoration:underline;text-align:left}
+footer .bot{border-top:1px solid #333;padding-block:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;opacity:.8}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.page{background:#fff;color:#111;border:1px solid var(--line);box-shadow:0 20px 40px -24px rgb(0 0 0/.35);max-width:620px;aspect-ratio:210/297;padding:7% 8% 4%;display:flex;flex-direction:column;font-size:13px;margin-top:20px}
+.page .ln{height:8px;background:#e9e9e6;border-radius:4px;margin:7px 0}
+.page .body{flex:1}
+.csv{display:flex;gap:12px;align-items:center;border-top:1px solid #bbb;padding-top:10px;font-size:10.5px;line-height:1.4;color:#333}
+.csv .qr{flex:none;width:72px;height:72px;background:#fff}
+.csv .qr img,.csv .qr canvas{width:72px!important;height:72px!important}
+.csv b{color:#111}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.res{border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;max-width:640px}
+.res.good{border-color:var(--ok)}
+</style>
+<script src="./qrcode.min.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div role="note" style="background:#c2410c;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px">DEMOSTRACIÓN · Todos los datos son inventados. No introduzca datos reales: no se guardan ni se envían.</div>
+<div class="top"><div class="in"><span>ROGALEX Abogados · Arrecife, Lanzarote</span><span>Fecha y hora oficial de Canarias: <time id="clock">—</time></span></div></div>
+<header class="head"><div class="in">
+  <a class="brand" href="#inicio" id="home"><span class="logo">rogale<b>x</b></span><span>Portal del Cliente</span></a>
+  <button id="auth" type="button">Iniciar sesión →</button>
+</div></header>
+<nav class="menu" aria-label="Menú principal"><div class="in" id="menu"></div></nav>
+<main id="main"></main>
+<footer><div class="in">
+  <div class="cols">
+    <div><h4>Información del portal</h4><ul><li><button data-l>Aviso legal</button></li><li><button data-l>Política de privacidad</button></li><li><button data-l>Política de cookies</button></li><li><button data-l>Términos de uso</button></li><li><button data-l>Declaración de accesibilidad</button></li></ul></div>
+    <div><h4>Portal del Cliente</h4><ul><li><button data-go="exp">Mis expedientes</button></li><li><button data-go="com">Comunicaciones</button></li><li><button data-go="ver">Verificar documento</button></li><li><button data-go="ayuda">Ayuda y formas de acceso</button></li></ul></div>
+    <div><h4>El despacho</h4><ul><li><button data-l>Web de ROGALEX Abogados</button></li><li><button data-l>Pedir cita</button></li><li><button data-l>Áreas: Civil, Tráfico y Laboral</button></li></ul></div>
+    <div><h4>Atención</h4><ul><li>Teléfono y email del despacho</li><li>Horario de atención</li><li>Incidencias de acceso</li></ul></div>
+  </div>
+  <div class="bot"><span>© 2026 ROGALEX Abogados. Comunicaciones sujetas a secreto profesional.</span><button id="staff" type="button">Acceso interno</button></div>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Atlantic/Canary';
+const VERIF='https://portal.example.com/verificar';
+const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+const sha=async f=>hex0(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()));
+const hex0=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
+const newCsv=()=>'RGX-'+hex(2).toUpperCase()+'-'+hex(2).toUpperCase();
+const fmt=d=>new Date(d).toLocaleString('es-ES',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fd=d=>new Date(d).toLocaleDateString('es-ES',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'});
+const PH={'Estudio inicial':'Estamos revisando su documentación y la viabilidad del caso.','Reclamación extrajudicial':'Hemos reclamado a la otra parte (por ejemplo, la aseguradora) antes de acudir al juzgado.','Demanda presentada':'La demanda está en el juzgado, que ahora la admite y la comunica a la otra parte.','Pendiente de juicio':'Hay fecha de juicio. Le indicaremos qué debe preparar.','Pendiente de sentencia':'El juicio ya se celebró y esperamos la sentencia. No tiene que hacer nada.','Sentencia dictada':'Ya hay sentencia. Le explicaremos el resultado y si conviene recurrir y en qué plazo.','Archivado':'El asunto ha terminado.'};
+const ICON={exp:'<path d="M3 7h7l2 2h9v10H3z"/>',com:'<path d="M3 5h18v12H8l-5 4z"/>',ver:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4"/><path d="M12 17h.01"/>'};
+const svg=k=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const S={page:'inicio',method:'pw',logged:false,staff:false,step:'login',tries:0,exp:null,tab:'tl',q:'',log:[],
+ exps:[
+  {id:'2026/014',org:'Juzgado de 1ª Instancia nº 2 de Arrecife',tipo:'Reclamación por accidente de tráfico',fase:'Pendiente de sentencia',
+   tl:[['2026-02-03','Estudio inicial'],['2026-03-10','Reclamación extrajudicial'],['2026-06-02','Demanda presentada'],['2026-10-21','Pendiente de juicio'],['2026-11-26','Pendiente de sentencia']],
+   docs:[{n:'Acta del juicio.pdf',c:'RGX-7K2M-91QD',d:'2026-11-26T10:12:00Z',read:null},{n:'Citación a juicio.pdf',c:'RGX-3PA8-55LT',d:'2026-10-21T09:30:00Z',read:'2026-10-21T19:04:00Z'},{n:'Demanda presentada.pdf',c:'RGX-9VW1-20HC',d:'2026-06-02T12:00:00Z',read:'2026-06-03T08:41:00Z'}],
+   msgs:[{f:'in',t:'El juicio se celebró sin incidencias. Le avisaremos en cuanto se dicte sentencia.',d:'2026-11-26T10:15:00Z',read:null},{f:'out',t:'Muchas gracias, quedo a la espera.',d:'2026-11-26T18:02:00Z'}]},
+  {id:'2026/019',org:'Juzgado de lo Social nº 1 de Arrecife',tipo:'Despido',fase:'Demanda presentada',
+   tl:[['2026-09-15','Estudio inicial'],['2026-10-04','Demanda presentada']],
+   docs:[{n:'Papeleta de conciliación.pdf',c:'RGX-4TT6-08MB',d:'2026-09-20T11:00:00Z',read:'2026-09-20T13:22:00Z'}],msgs:[]},
+  {id:'2025/031',org:'Sin procedimiento judicial',tipo:'Reclamación de cantidad a aseguradora',fase:'Archivado',
+   tl:[['2025-05-12','Estudio inicial'],['2025-07-01','Reclamación extrajudicial'],['2025-09-30','Archivado']],docs:[],msgs:[]}
+ ]};
+S.exps.forEach(x=>x.docs.forEach(d=>d.h=hex(32)));
+const $=id=>document.getElementById(id),M=$('main');
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2800)};
+const ev=(a,o)=>S.log.unshift({d:new Date().toISOString(),a,o});
+const dniOk=v=>/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/i.test(v.trim());
+const tick=()=>{$('clock').textContent=new Date().toLocaleString('es-ES',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+tick();setInterval(tick,1000);
+const unread=()=>S.exps.reduce((n,x)=>n+x.docs.filter(d=>!d.read).length+x.msgs.filter(m=>m.f==='in'&&!m.read).length,0);
+const PAGES=[['inicio','Inicio'],['exp','Mis expedientes'],['com','Comunicaciones'],['ver','Verificar documento'],['ayuda','Ayuda']];
+function go(p){S.page=p;S.exp=null;if(!S.logged&&(p==='exp'||p==='com')){S.page='login';S.after=p}render();window.scrollTo(0,0)}
+function menu(){$('menu').innerHTML=(S.staff?[['staff','Gestión de expedientes']]:PAGES).map(([k,l])=>`<button type="button" data-go="${k}" ${S.page===k||(S.page==='det'&&k==='exp')?'aria-current="page"':''}>${l}${k==='com'&&S.logged&&unread()?` (${unread()})`:''}</button>`).join('');
+ $('auth').textContent=S.logged||S.staff?'Cerrar sesión':'Iniciar sesión →'}
+function head(t,d){return`<section class="band soft"><div class="in"><h1>${t}</h1>${d?`<p class="lead">${d}</p>`:''}</div></section>`}
+function expRow(x,i){return`<div class="item"><span class="code">${esc(x.id)}</span><div><h3>${esc(x.tipo)}</h3><p>${esc(x.org)} · Última actuación ${fd(x.tl.at(-1)[0])}</p></div><div class="end"><span class="badge ${x.fase==='Archivado'?'ok':''}">${esc(x.fase)}</span><button class="lk" type="button" data-x="${i}">Ver expediente →</button></div></div>`}
+function comms(){const r=[];S.exps.forEach((x,i)=>{x.docs.forEach(d=>r.push({k:'Documento',t:d.n,d:d.d,read:d.read,i,tab:'docs'}));x.msgs.filter(m=>m.f==='in').forEach(m=>r.push({k:'Mensaje',t:m.t,d:m.d,read:m.read,i,tab:'msgs'}))});return r.sort((a,b)=>b.d.localeCompare(a.d))}
+function comRow(c){return`<div class="item"><span class="type">${c.k.toUpperCase()}</span><div><h3>${esc(c.t)}</h3><p>Exp. ${esc(S.exps[c.i].id)} · ${esc(S.exps[c.i].tipo)}</p></div><div class="end"><span class="date">${fmt(c.d)}</span>${c.read?'<span class="badge ok">Leído</span>':'<span class="badge">Pendiente</span>'}<button class="lk" type="button" data-x="${c.i}" data-tab="${c.tab}">Abrir →</button></div></div>`}
+function render(){
+ menu();let h='';
+ if(S.staff) h=staffView();
+ else if(S.page==='inicio'){
+  const open=S.exps.filter(x=>x.fase!=='Archivado').length;
+  h=`<section class="band soft"><div class="in"><h1>Portal del Cliente</h1><p class="lead">Consulte el estado de sus asuntos, descargue los documentos de cada procedimiento y comuníquese con el despacho de forma segura.</p>
+  <form class="search" id="fs" role="search"><label class="skip" for="sq">Buscar</label><input id="sq" placeholder="Buscar en mis expedientes por número o asunto" value="${esc(S.q)}"><button>Buscar</button></form>
+  <div class="quick">${[['exp','Mis expedientes','Estado, fase y cronología de cada asunto.'],['com','Comunicaciones',S.logged&&unread()?`${unread()} novedades sin leer.`:'Mensajes y documentos del despacho.'],['ver','Verificar documento','Compruebe que un documento es auténtico con su código.'],['ayuda','Formas de acceso','DNI y contraseña con código, o certificado electrónico.']].map(([k,t,d])=>`<button class="qc" type="button" data-go="${k}">${svg(k)}<strong>${t}</strong><small>${d}</small></button>`).join('')}</div></div></section>
+  <section class="band"><div class="in two">
+   <div><div class="sh"><h2>Mis expedientes</h2><span class="count">${S.logged?open+' en curso':'Inicie sesión para verlos'}</span></div>
+   ${S.logged?`<div class="list">${S.exps.map(expRow).slice(0,3).join('')}</div>`:`<p class="help">Por seguridad, sus expedientes solo se muestran después de identificarse.</p><p><button type="button" data-go="exp">Iniciar sesión</button></p>`}</div>
+   <div><div class="sh"><h2>Últimas comunicaciones</h2></div>${S.logged?`<div class="list">${comms().slice(0,3).map(comRow).join('')}</div>`:`<p class="help">Cuando el despacho publique un documento o mensaje le avisaremos por email, sin datos del asunto.</p>`}</div>
+  </div></section>
+  <section class="band soft"><div class="in two"><div><h2>Calendario y plazos</h2><p class="help">Las fechas de juicio y los plazos que le afecten aparecerán en cada expediente. La hora de referencia es la oficial de Canarias.</p></div>
+  <div><h2>Formas de acceso</h2><p class="help">Usuario: su DNI, NIE o NIF. Además, contraseña y un código de 6 cifras de su app autenticadora. También puede entrar con su certificado electrónico o su DNI electrónico.</p><p><button class="lk" type="button" data-go="ayuda">Más información →</button></p></div></div></section>`;
+ }
+ else if(S.page==='login') h=`<section class="band soft"><div class="in"><div class="crumb"><button class="lk" type="button" data-go="inicio">Inicio</button> / Acceso personal</div><h1>Iniciar sesión</h1><p class="lead" style="margin:0">Sus expedientes, sus documentos y sus comunicaciones con el despacho, en un mismo lugar.</p></div></section>
+ <section class="band"><div class="in two">
+  <div><h2>Su espacio en el despacho</h2><ol class="steps">${[['Sus expedientes','Consulte los asuntos en curso y los ya terminados.'],['Su seguimiento','Revise el estado, los documentos y los mensajes del despacho.'],['Constancia de todo','Cada publicación y su lectura quedan registradas con fecha y hora.']].map(([t,d],i)=>`<li><span class="num">0${i+1}</span><div><strong>${t}</strong><p class="help">${d}</p></div></li>`).join('')}</ol>
+  <p><strong>¿Todavía no tiene cuenta?</strong></p><p class="help">El alta no es abierta: el despacho crea su ficha y le envía un enlace de activación. Si ya es cliente y tiene certificado electrónico, puede entrar con él aunque no haya creado contraseña.</p>
+  <p class="help" style="margin-top:14px"><strong>¿Necesita ayuda para acceder?</strong> Pida un enlace de recuperación o contacte con el despacho.</p></div>
+  <div class="panel" style="justify-self:end;width:100%"><span class="type">ACCESO SEGURO</span><h2>Entre en su Portal del Cliente</h2><p class="help">Seleccione cómo desea identificarse.</p>
+  <div class="tabs" role="tablist">${[['pw','DNI y contraseña'],['cert','Certificado electrónico']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${S.method===k}" data-m="${k}">${l}</button>`).join('')}</div><div id="lp"></div></div>
+ </div></section>`;
+ else if(S.page==='exp'){const q=S.q.toLowerCase();const l=S.exps.map((x,i)=>[x,i]).filter(([x])=>!q||(x.id+' '+x.tipo+' '+x.org).toLowerCase().includes(q));
+  h=head('Mis expedientes','Pulse un expediente para ver su cronología, documentos y mensajes.')+`<section class="band"><div class="in"><div class="sh"><span class="count">${l.length} expedientes${q?` para "${esc(S.q)}" · <button class="lk" type="button" id="clr">Quitar filtro</button>`:''}</span></div><div class="list">${l.map(([x,i])=>expRow(x,i)).join('')||'<p class="help">No hay resultados.</p>'}</div></div></section>`}
+ else if(S.page==='com') h=head('Comunicaciones','Documentos y mensajes del despacho. La fecha de lectura queda registrada.')+`<section class="band"><div class="in"><div class="list">${comms().map(comRow).join('')}</div></div></section>`;
+ else if(S.page==='det') h=detail();
+ else if(S.page==='ver') h=head('Verificar documento','Escanee el código QR del pie del documento o escriba su Código Seguro de Verificación (CSV). No hace falta iniciar sesión.')+`<section class="band"><div class="in"><form class="search" id="fv"><label class="skip" for="vc">Código</label><input id="vc" placeholder="RGX-XXXX-XXXX" value="${esc(S.vcode||'')}"><button>Verificar</button></form><div id="vr"></div><p class="sample">Prueba con RGX-7K2M-91QD, o abre un documento y pulsa su QR.</p></div></section>`;
+ else if(S.page==='doc') h=docView();
+ else if(S.page==='ayuda') h=head('Ayuda y formas de acceso')+`<section class="band"><div class="in two"><div><h2>Primer acceso</h2><p class="help">El despacho da de alta su ficha y le envía un enlace de activación que caduca en 48 horas. Con él crea su contraseña y vincula su app autenticadora.</p></div><div><h2>Certificado electrónico</h2><p class="help">Puede identificarse con un certificado de persona física o con su DNI electrónico instalado en el ordenador o el móvil. Con el certificado no hace falta el código de 6 cifras.</p></div><div><h2>Si olvida la contraseña</h2><p class="help">Pida un enlace de recuperación. Por seguridad no le diremos si un documento está registrado. Tras cinco intentos fallidos el acceso se bloquea 15 minutos.</p></div></div></section>`;
+ M.innerHTML=h;bind();
+}
+function loginForm(){const p=$('lp');if(!p)return;
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.method=b.dataset.m;S.step='login';render()});
+ if(S.method==='cert'){p.innerHTML=S.step==='pick'?`<form id="fc"><fieldset style="border:1px solid var(--line);border-radius:8px;padding:12px 14px"><legend class="help">Ventana del navegador (simulada): elija un certificado</legend>
+  <label style="font-weight:500;display:flex;gap:10px;align-items:flex-start"><input type="radio" name="ce" value="1" checked style="width:auto;margin-top:5px"><span><strong>12345678Z · NOMBRE DE EJEMPLO</strong><br><span class="help">Certificado de persona física · válido hasta 2028</span></span></label></fieldset>
+  <p style="margin-top:14px"><button>Aceptar</button> <button class="ghost" type="button" id="cc">Cancelar</button></p></form>`
+  :`<p class="help">Use su certificado electrónico de persona física o su DNI electrónico. Al pulsar el botón, su navegador le pedirá que elija el certificado y, si lo tiene protegido, su PIN.</p>
+  <p class="help" style="margin-top:10px">El certificado ya es una identificación robusta, así que no le pediremos el código de 6 cifras.</p>
+  <p style="margin-top:16px"><button type="button" id="gc" style="width:100%">Acceder con certificado</button></p><p class="sample">En el prototipo la ventana del navegador está simulada.</p>`;
+  $('gc')?.addEventListener('click',()=>{S.step='pick';loginForm()});
+  $('cc')?.addEventListener('click',()=>{S.step='login';loginForm()});
+  $('fc')?.addEventListener('submit',e=>{e.preventDefault();S.logged=true;S.step='login';ev('Inicio de sesión con certificado','Cliente');toast('Identificado con certificado electrónico.');go(S.after||'inicio')});
+  return}
+ p.innerHTML=S.step==='login'?`<form id="f1" novalidate><p><label for="dni">DNI, NIE o NIF</label><input id="dni" autocomplete="username" placeholder="12345678Z"></p><p><label for="pw">Contraseña</label><span style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password"><button class="ghost" type="button" id="sh" aria-pressed="false">Mostrar</button></span></p><p class="err" id="e"></p><button style="width:100%">Continuar</button></form><p><button class="lk" type="button" id="rec">He olvidado mi contraseña</button></p><p class="sample">Datos de ejemplo: cualquier DNI válido (12345678Z), una contraseña de 12 o más caracteres y el código 123456.</p>`
+ :`<form id="f2" novalidate><p class="help">Escriba el código de 6 cifras que muestra su app autenticadora.</p><p><label for="otp">Código de verificación</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></p><p class="err" id="e"></p><button style="width:100%">Entrar</button></form><p><button class="lk" type="button" id="bk">Volver</button></p>`;
+ $('f1')?.addEventListener('submit',e=>{e.preventDefault();if(S.tries>=5){$('e').textContent='Acceso bloqueado temporalmente. Inténtelo en 15 minutos.';return}
+  if(!dniOk($('dni').value)||$('pw').value.length<12){S.tries++;$('e').textContent='Los datos no son correctos.';return}S.step='otp';loginForm()});
+ $('f2')?.addEventListener('submit',e=>{e.preventDefault();if($('otp').value!=='123456'){$('e').textContent='Código incorrecto o caducado.';return}
+  S.logged=true;S.step='login';ev('Inicio de sesión','Cliente');toast('Le hemos avisado por email de este nuevo acceso.');go(S.after||'inicio')});
+ $('sh')?.addEventListener('click',e=>{const i=$('pw'),v=i.type==='password';i.type=v?'text':'password';e.target.textContent=v?'Ocultar':'Mostrar';e.target.setAttribute('aria-pressed',v)});
+ $('rec')?.addEventListener('click',()=>toast('Si el documento está registrado, recibirá un enlace en su email.'));
+ $('bk')?.addEventListener('click',()=>{S.step='login';loginForm()});
+}
+function detail(){const x=S.exp;let b='';
+ if(S.tab==='tl') b=`<ol class="tl">${[...x.tl].reverse().map(([d,f],i)=>`<li class="${i?'':'now'}"><strong>${esc(f)}</strong> <span class="date">${fd(d)}</span><p class="help">${esc(PH[f]||'')}</p></li>`).join('')}</ol>`;
+ if(S.tab==='docs') b=x.docs.length?`<div class="list">${x.docs.map((d,i)=>`<div class="item"><span class="type">PDF</span><div><h3>${esc(d.n)}</h3><p>Publicado ${fmt(d.d)} · Código ${esc(d.c)}</p></div><div class="end">${d.read?'<span class="badge ok">Descargado</span>':'<span class="badge">Nuevo</span>'}<button class="ghost" type="button" data-v="${i}">Ver con pie</button><button class="ghost" type="button" data-d="${i}">Descargar</button></div></div>`).join('')}</div>`:'<p class="help">Aún no hay documentos.</p>';
+ if(S.tab==='msgs'){x.msgs.forEach(m=>{if(m.f==='in'&&!m.read){m.read=new Date().toISOString();ev('Mensaje leído',x.id)}});
+  b=`<div class="msgs">${x.msgs.map(m=>`<div class="msg ${m.f}">${esc(m.t)}<small>${m.f==='in'?'Despacho':'Usted'} · ${fmt(m.d)}</small></div>`).join('')||'<p class="help">Sin mensajes todavía.</p>'}</div><form id="fm" style="max-width:720px;margin-top:16px"><label for="mt">Escribir al despacho</label><textarea id="mt" rows="3"></textarea><p><button>Enviar</button></p></form>`}
+ return`<section class="band soft"><div class="in"><div class="crumb"><button class="lk" type="button" data-go="exp">Mis expedientes</button> / ${esc(x.id)}</div><h1>${esc(x.tipo)}</h1><p class="lead" style="margin:0">${esc(x.org)} · <span class="badge">${esc(x.fase)}</span></p></div></section>
+ <section class="band" style="padding-top:0"><div class="in"><div class="tabs" role="tablist">${[['tl','Estado'],['docs','Documentos'],['msgs','Mensajes']].map(([k,l])=>`<button type="button" role="tab" aria-selected="${S.tab===k}" data-t="${k}">${l}</button>`).join('')}</div>${b}</div></section>`}
+function findDoc(c){for(const x of S.exps)for(const d of x.docs)if(d.c===c)return d;return null}
+function docView(){const d=S.doc;return`<section class="band soft"><div class="in"><div class="crumb"><button class="lk" type="button" id="bd">← Volver al expediente</button></div><h1>${esc(d.n)}</h1><p class="lead" style="margin:0">Así se vería la última página del PDF con el pie de verificación. Pulse el QR para simular que lo escanea.</p>
+ <div class="page" aria-label="Vista del documento"><div class="body"><strong style="font-size:15px">rogale<span style="color:#c2410c">x</span></strong><p style="margin:18px 0 6px"><b>${esc(d.n.replace(/\.pdf$/i,''))}</b></p>${'<div class="ln"></div>'.repeat(14)}<div class="ln" style="width:60%"></div></div>
+ <div class="csv"><button class="qr" id="qrb" type="button" aria-label="Escanear QR y abrir el verificador" style="padding:0;border:0;min-height:0;background:#fff"><span id="qr"></span></button>
+ <div>Documento publicado por <b>ROGALEX Abogados</b> en su Portal del Cliente el ${fmt(d.d)} (hora oficial de Canarias).<br>Código Seguro de Verificación (CSV): <b>${esc(d.c)}</b><br>Compruebe su autenticidad en <b>${VERIF}</b> o escaneando el código QR.<br>Huella SHA-256: ${esc(d.h.slice(0,16))}…</div></div></div></div></section>`}
+function drawQR(){const el=$('qr');if(!el)return;const url=VERIF+'?csv='+S.doc.c;
+ if(window.QRCode){new QRCode(el,{text:url,width:144,height:144,correctLevel:QRCode.CorrectLevel.M})}else el.innerHTML='<svg viewBox="0 0 10 10" width="72" height="72" aria-hidden="true"><rect width="10" height="10" fill="#111"/><text x="5" y="6.3" font-size="3" fill="#fff" text-anchor="middle">QR</text></svg>'}
+function verify(c){const r=$('vr');if(!r)return;const d=findDoc(c);
+ if(!d){r.innerHTML='<div class="res"><strong>No existe ningún documento con ese código.</strong><p class="help">Revise que lo ha escrito igual que en el pie del documento.</p></div>';return}
+ r.innerHTML=`<div class="res good"><span class="badge ok">Documento auténtico</span><h3 style="margin-top:10px">${esc(d.n)}</h3><p class="help">Emitido por ROGALEX Abogados · publicado el ${fmt(d.d)} (hora oficial de Canarias)</p><p class="help">Huella SHA-256 del original:</p><p class="hash">${esc(d.h)}</p>
+ <p style="margin-top:12px"><button class="ghost" type="button" id="vo">Descargar el original</button></p>
+ <p style="margin-top:12px"><label for="vf">¿Quiere comprobar que su copia no se ha modificado? Súbala y compararemos su huella</label><input type="file" id="vf" accept="application/pdf"></p><p id="vm" class="help"></p>
+ <p class="help" style="margin-top:8px">Por confidencialidad, aquí no se muestran datos del cliente ni del expediente.</p></div>`;
+ $('vo').onclick=()=>toast('En el portal real se descargaría el PDF original.');
+ $('vf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const h=await sha(f);$('vm').innerHTML=h===d.h?'<span class="badge ok">Coincide: su copia es idéntica al original</span>':'<span class="badge">No coincide: la copia es distinta del original o se ha modificado</span>'};
+}
+function staffView(){const x=S.exps[0];
+ const rows=[...x.docs.map(d=>({q:'Documento: '+d.n+' · CSV '+d.c,p:d.d,r:d.read})),...x.msgs.filter(m=>m.f==='in').map(m=>({q:'Mensaje: '+m.t.slice(0,48)+'…',p:m.d,r:m.read}))];
+ return head('Gestión de expedientes','Vista interna del despacho (ejemplo con un expediente).')+`<section class="band"><div class="in two">
+ <form id="fp" class="panel"><h2>Exp. ${esc(x.id)}</h2><p class="help">${esc(x.tipo)}</p><p><label for="nf">Fase</label><select id="nf">${Object.keys(PH).map(f=>`<option ${f===x.fase?'selected':''}>${f}</option>`).join('')}</select></p><p><label for="nfile">Documento PDF</label><input id="nfile" type="file" accept="application/pdf"></p><p class="help">Al publicarlo se le asigna un CSV, se calcula su huella y se añade el pie con el QR.</p><p><label for="nm">Mensaje al cliente</label><textarea id="nm" rows="2"></textarea></p><button>Publicar y avisar</button><p class="help" style="margin-top:10px">El aviso solo dice: "Tiene una nueva comunicación en su Portal del Cliente".</p></form>
+ <div><h2>Justificante de entrega y lectura</h2><div class="scroll"><table><thead><tr><th>Publicación</th><th>Publicado</th><th>Leído o descargado</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.q)}</td><td>${fmt(r.p)}</td><td>${r.r?fmt(r.r):'<span class="badge">Pendiente</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <p><button class="ghost" type="button" id="ex">Exportar justificante</button></p><h3>Actividad de esta sesión</h3><p class="help">${S.log.length?S.log.map(l=>`${fmt(l.d)} · ${esc(l.a)} · ${esc(l.o)}`).join('<br>'):'Sin actividad todavía.'}</p><p class="help">Horas en zona oficial de Canarias.</p></div></div></section>`}
+function bind(){
+ loginForm();
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(S.staff&&b.dataset.go!=='staff')S.staff=false;go(b.dataset.go)});
+ M.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.exp=S.exps[b.dataset.x];S.tab=b.dataset.tab||'tl';S.page='det';render();window.scrollTo(0,0)});
+ M.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+ M.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=S.exp.docs[b.dataset.d];if(!d.read){d.read=new Date().toISOString();ev('Documento descargado: '+d.n,S.exp.id)}toast('En el portal real se descargaría el PDF.');render()});
+ $('fs')?.addEventListener('submit',e=>{e.preventDefault();S.q=$('sq').value.trim();go('exp')});
+ $('clr')?.addEventListener('click',()=>{S.q='';render()});
+ $('fm')?.addEventListener('submit',e=>{e.preventDefault();const t=$('mt').value.trim();if(!t)return;S.exp.msgs.push({f:'out',t,d:new Date().toISOString()});ev('Mensaje del cliente',S.exp.id);render()});
+ $('fv')?.addEventListener('submit',e=>{e.preventDefault();S.vcode=$('vc').value.trim().toUpperCase();verify(S.vcode)});
+ if(S.page==='ver'&&S.vcode)verify(S.vcode);
+ M.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.doc=S.exp.docs[b.dataset.v];S.back=S.exp;S.page='doc';render();window.scrollTo(0,0)});
+ if(S.page==='doc'){drawQR();$('qrb').onclick=()=>{S.vcode=S.doc.c;go('ver')};$('bd').onclick=()=>{S.exp=S.back;S.tab='docs';S.page='det';render()}}
+ $('fp')?.addEventListener('submit',async e=>{e.preventDefault();const x=S.exps[0],f=$('nf').value,file=$('nfile').files[0],n=file?file.name:'',m=$('nm').value.trim(),now=new Date().toISOString(),h=file?await sha(file):'';
+  if(f!==x.fase){x.fase=f;x.tl.push([now,f])}if(n)x.docs.unshift({n,c:newCsv(),h,d:now,read:null});
+  if(m)x.msgs.push({f:'in',t:m,d:now,read:null});ev('Publicación del despacho',x.id);toast(n?`Publicado con CSV ${x.docs[0].c}. Aviso enviado sin datos del asunto.`:'Publicado. Aviso enviado sin datos del asunto.');render()});
+ $('ex')?.addEventListener('click',()=>toast('En el portal real se generaría un PDF con sello de tiempo.'));
+}
+$('auth').onclick=()=>{if(S.logged||S.staff){S.logged=false;S.staff=false;S.tries=0;go('inicio')}else go('login')};
+$('home').onclick=e=>{e.preventDefault();S.staff=false;go('inicio')};
+$('staff').onclick=()=>{S.staff=true;S.page='staff';render();window.scrollTo(0,0)};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>toast('Página pendiente de redactar.'));
+render();
+}
+</script>
+</body>
+</html>
